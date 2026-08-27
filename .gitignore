@@ -1,0 +1,5 @@
+cache*/
+saida/
+catalogo/*.sqlite
+__pycache__/
+site/data/

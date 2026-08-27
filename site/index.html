@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Itens para adesão — ARP</title>
+<style>
+:root{
+  --bg:#f6f7f9; --painel:#fff; --borda:#dfe3e8; --texto:#16202c; --fraco:#5c6b7a;
+  --realce:#0b5fff; --realce-fraco:#e7efff; --ok:#0f7b45; --ok-fraco:#e4f5ec;
+  --alerta:#a35a00; --alerta-fraco:#fdf1e0; --perigo:#b3261e; --sombra:0 1px 3px rgba(16,32,48,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f151c; --painel:#161e27; --borda:#2a3440; --texto:#e7edf4; --fraco:#98a7b8;
+    --realce:#7aa7ff; --realce-fraco:#1b2a44; --ok:#5fd39b; --ok-fraco:#12301f;
+    --alerta:#f0b46b; --alerta-fraco:#33230e; --perigo:#ff8b82; --sombra:0 1px 3px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--texto);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--painel);border-bottom:1px solid var(--borda);
+  padding:14px 20px;position:sticky;top:0;z-index:20;box-shadow:var(--sombra)}
+h1{margin:0;font-size:17px;letter-spacing:-.2px}
+.sub{color:var(--fraco);font-size:12.5px;margin-top:2px}
+main{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+.busca{position:relative;margin-bottom:14px}
+input[type=search],input[type=text],select{width:100%;padding:11px 13px;
+  border:1px solid var(--borda);border-radius:9px;background:var(--painel);
+  color:var(--texto);font-size:15px;font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--realce);outline-offset:-1px;border-color:transparent}
+.dica{color:var(--fraco);font-size:12.5px;margin:6px 2px 0}
+.sugestoes{list-style:none;margin:6px 0 0;padding:0;background:var(--painel);
+  border:1px solid var(--borda);border-radius:10px;max-height:52vh;overflow:auto;
+  box-shadow:var(--sombra)}
+.sugestoes li{padding:10px 13px;cursor:pointer;border-bottom:1px solid var(--borda);
+  display:flex;gap:12px;align-items:baseline}
+.sugestoes li:last-child{border-bottom:0}
+.sugestoes li:hover,.sugestoes li[aria-selected=true]{background:var(--realce-fraco)}
+.sugestoes .nome{flex:1;font-weight:600}
+.sugestoes .meta{color:var(--fraco);font-size:12.5px;white-space:nowrap}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 12px;align-items:center}
+.filtros>*{flex:1 1 170px;min-width:150px}
+.filtros .acao{flex:0 0 auto}
+button{font:inherit;padding:10px 14px;border-radius:9px;border:1px solid var(--borda);
+  background:var(--painel);color:var(--texto);cursor:pointer}
+button:hover{border-color:var(--realce);color:var(--realce)}
+button.primaria{background:var(--realce);border-color:var(--realce);color:#fff}
+.resumo{color:var(--fraco);font-size:13px;margin:0 0 10px}
+.tabela{background:var(--painel);border:1px solid var(--borda);border-radius:12px;
+  overflow-x:auto;box-shadow:var(--sombra)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:1080px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--borda);vertical-align:top}
+th{position:sticky;top:0;background:var(--painel);font-size:12px;text-transform:uppercase;
+  letter-spacing:.4px;color:var(--fraco);cursor:pointer;white-space:nowrap;z-index:2}
+th[data-ordem]:after{content:"↕";opacity:.35;margin-left:5px}
+th[aria-sort=ascending]:after{content:"↑";opacity:1}
+th[aria-sort=descending]:after{content:"↓";opacity:1}
+tbody tr:hover{background:var(--realce-fraco)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.desc{max-width:400px}
+.etiqueta{display:inline-block;padding:1px 7px;border-radius:20px;font-size:11.5px;font-weight:600}
+.et-ok{background:var(--ok-fraco);color:var(--ok)}
+.et-na{background:var(--alerta-fraco);color:var(--alerta)}
+.et-curto{color:var(--perigo);font-weight:600}
+.vazio{padding:44px 20px;text-align:center;color:var(--fraco)}
+a{color:var(--realce)}
+.rodape{margin-top:22px;color:var(--fraco);font-size:12.5px;line-height:1.7}
+.aviso{background:var(--alerta-fraco);color:var(--alerta);border:1px solid currentColor;
+  border-radius:9px;padding:10px 13px;font-size:13px;margin-bottom:14px}
+dialog{border:1px solid var(--borda);border-radius:12px;background:var(--painel);
+  color:var(--texto);max-width:560px;width:92vw;padding:0;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(8,14,20,.55)}
+.dlg-corpo{padding:18px 20px}
+.dlg-corpo h2{margin:0 0 12px;font-size:16px}
+.campo{display:flex;justify-content:space-between;gap:14px;padding:7px 0;
+  border-bottom:1px solid var(--borda);font-size:14px}
+.campo:last-of-type{border-bottom:0}
+.campo b{font-variant-numeric:tabular-nums;text-align:right;word-break:break-word}
+.dlg-pe{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;
+  border-top:1px solid var(--borda)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Itens para adesão &middot; Atas de Registro de Preços</h1>
+  <div class="sub" id="cabecalho">Carregando o índice…</div>
+</header>
+
+<main>
+  <div id="aviso-saldo" class="aviso" hidden></div>
+
+  <div class="busca">
+    <input type="search" id="q" autocomplete="off" spellcheck="false"
+           placeholder="O que você precisa comprar? Ex.: armário aço, oxigênio, cadeira, papel">
+    <p class="dica">Busque pelo grupo do item (PDM). Depois refine pela descrição, órgão ou fornecedor.</p>
+    <ul class="sugestoes" id="sugestoes" hidden role="listbox"></ul>
+  </div>
+
+  <section id="painel" hidden>
+    <div class="filtros">
+      <input type="text" id="filtro" placeholder="Refinar na descrição (ex.: epóxi preto)">
+      <select id="uasg"><option value="">Todos os órgãos</option></select>
+      <select id="fornecedor"><option value="">Todos os fornecedores</option></select>
+      <select id="dias">
+        <option value="0">Qualquer vigência</option>
+        <option value="60">Vigente por 60+ dias</option>
+        <option value="120">Vigente por 120+ dias</option>
+        <option value="180">Vigente por 180+ dias</option>
+      </select>
+      <label class="acao" style="display:flex;gap:7px;align-items:center;white-space:nowrap">
+        <input type="checkbox" id="so-saldo" style="width:auto"> Só com saldo confirmado
+      </label>
+    </div>
+    <p class="resumo" id="resumo"></p>
+    <div class="tabela">
+      <table>
+        <thead><tr>
+          <th data-ordem="valor">Valor unit.</th>
+          <th data-ordem="desc">Descrição</th>
+          <th data-ordem="uasg">Órgão gerenciador</th>
+          <th data-ordem="ata">Ata / Item</th>
+          <th data-ordem="fornecedor">Fornecedor</th>
+          <th data-ordem="registrada">Qtd registrada</th>
+          <th data-ordem="adesao">Limite adesão</th>
+          <th data-ordem="saldo">Saldo</th>
+          <th data-ordem="dias">Vigência</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="corpo"></tbody>
+      </table>
+    </div>
+    <div class="vazio" id="vazio" hidden>Nenhum item com esses filtros.</div>
+  </section>
+
+  <p class="rodape" id="rodape"></p>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg-corpo">
+    <h2>Dados para a tela “Solicitar adesão”</h2>
+    <div id="dlg-campos"></div>
+  </div>
+  <div class="dlg-pe">
+    <button onclick="document.getElementById('dlg').close()">Fechar</button>
+    <button class="primaria" id="copiar">Copiar tudo</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+// Formato das linhas gravadas por gerar_site.py (arrays, para o arquivo ficar menor).
+const CATMAT=0, DESC=1, UNI=2, FORN=3, ATA=4, ITEM=5, VALOR=6, QTDREG=7,
+      MAXADESAO=8, EMPENHADA=9, VIGFIM=10, DIAS=11, COMPRA=12, MODAL=13,
+      LINK=14, SALDO=15, ACEITA=16;
+
+const $ = s => document.querySelector(s);
+const semAcento = s => (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const moeda = n => (n==null?"—":n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",
+                     minimumFractionDigits:2, maximumFractionDigits:4}));
+const num = n => (n==null?"—":n.toLocaleString("pt-BR",{maximumFractionDigits:2}));
+const dia = s => { const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||""); return m?`${m[3]}/${m[2]}/${m[1]}`:(s||"—"); };
+
+let indice=null, fatia=null, linhas=[], ordem={campo:"valor", desc:false}, marcado=-1;
+
+async function iniciar(){
+  try{
+    const r = await fetch("data/indice.json");
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    indice = await r.json();
+  }catch(e){
+    $("#cabecalho").textContent = "Não consegui carregar data/indice.json — gere os dados com gerar_site.py.";
+    return;
+  }
+  const d = new Date(indice.gerado);
+  $("#cabecalho").textContent =
+    `${num(indice.totalItens)} itens vigentes · ${num(indice.totalAtas)} atas · `+
+    `${num(indice.totalPdms)} grupos · atualizado em ${d.toLocaleString("pt-BR")}`;
+
+  const semSaldo = indice.totalItens - (indice.comSaldoVerificado||0);
+  if(semSaldo > 0){
+    $("#aviso-saldo").hidden = false;
+    $("#aviso-saldo").innerHTML =
+      `<b>Saldo confirmado em ${num(indice.comSaldoVerificado||0)} de ${num(indice.totalItens)} itens.</b> `+
+      `Nos demais aparece o <i>limite legal</i> de adesão, não o saldo remanescente — `+
+      `confirme na tela do Contratos.gov.br antes de pedir.`;
+  }
+  $("#rodape").innerHTML =
+    `Fonte: API pública de dados abertos do Compras.gov.br (módulo ARP) — cobre o que está `+
+    `no SIASG: órgãos federais e os entes estaduais/municipais cadastrados nele. `+
+    `Referência ${indice.referencia}. O <b>limite de adesão</b> é o dobro da quantidade registrada; `+
+    `cada órgão não participante pode aderir a até 50% do registrado `+
+    `(Decreto 11.462/2023 — confira o texto vigente). `+
+    `Este site é uma ferramenta de busca: a solicitação continua sendo feita no Contratos.gov.br.`;
+  $("#q").focus();
+}
+
+// ------------------------------------------------------------------ sugestões
+function sugerir(){
+  const termos = semAcento($("#q").value).split(/\s+/).filter(Boolean);
+  const lista = $("#sugestoes");
+  if(!indice || !termos.length){ lista.hidden = true; return; }
+  // Casa contra o nome do grupo E as palavras extraidas das descricoes: e o que
+  // faz "oxigenio" encontrar o grupo "GAS COMPRIMIDO".
+  const achados = indice.pdms
+    .filter(p => { const alvo = semAcento(p[1] + " " + (p[6] || ""));
+                   return termos.every(t => alvo.includes(t)); })
+    .slice(0, 40);
+  if(!achados.length){
+    lista.innerHTML = `<li aria-disabled="true"><span class="nome">Nada encontrado para “${$("#q").value}”.</span></li>`;
+    lista.hidden = false; return;
+  }
+  lista.innerHTML = achados.map((p,i) =>
+    `<li role="option" data-pdm="${p[0]}" data-i="${i}">
+       <span class="nome">${p[1]}</span>
+       <span class="meta">${num(p[2])} itens · ${num(p[3])} atas${p[4]!=null?" · a partir de "+moeda(p[4]):""}</span>
+     </li>`).join("");
+  marcado = -1;
+  lista.hidden = false;
+}
+
+$("#q").addEventListener("input", sugerir);
+$("#q").addEventListener("keydown", e => {
+  const itens = [...document.querySelectorAll("#sugestoes li[data-pdm]")];
+  if(!itens.length) return;
+  if(e.key==="ArrowDown" || e.key==="ArrowUp"){
+    e.preventDefault();
+    marcado = (marcado + (e.key==="ArrowDown"?1:-1) + itens.length) % itens.length;
+    itens.forEach((li,i) => li.setAttribute("aria-selected", i===marcado));
+    itens[marcado].scrollIntoView({block:"nearest"});
+  } else if(e.key==="Enter"){
+    e.preventDefault();
+    (itens[marcado] || itens[0]).click();
+  } else if(e.key==="Escape"){ $("#sugestoes").hidden = true; }
+});
+$("#sugestoes").addEventListener("click", e => {
+  const li = e.target.closest("li[data-pdm]");
+  if(li) abrirPdm(li.dataset.pdm, li.querySelector(".nome").textContent);
+});
+
+// ---------------------------------------------------------------- fatia (PDM)
+async function abrirPdm(codigo, nome){
+  $("#sugestoes").hidden = true;
+  $("#q").value = nome;
+  $("#resumo").textContent = "Carregando…";
+  $("#painel").hidden = false;
+  try{
+    const r = await fetch(`data/pdm/${codigo}.json`);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    fatia = await r.json();
+  }catch(err){
+    $("#resumo").textContent = "Falha ao carregar este grupo.";
+    return;
+  }
+  preencherSelect("#uasg", fatia.u, "Todos os órgãos", u => `${u[0]} — ${u[1]}`);
+  preencherSelect("#fornecedor", fatia.f, "Todos os fornecedores", f => f[1] || f[0]);
+  $("#filtro").value = ""; $("#dias").value = "0"; $("#so-saldo").checked = false;
+  ordem = {campo:"valor", desc:false};
+  desenhar();
+}
+
+function preencherSelect(sel, dados, rotuloVazio, formatar){
+  const el = $(sel);
+  el.innerHTML = `<option value="">${rotuloVazio}</option>` +
+    dados.map((d,i) => `<option value="${i}">${formatar(d)}</option>`).join("");
+}
+
+// ------------------------------------------------------------------- tabela
+function filtrar(){
+  const termos = semAcento($("#filtro").value).split(/\s+/).filter(Boolean);
+  const uasg = $("#uasg").value, forn = $("#fornecedor").value;
+  const dias = +$("#dias").value, soSaldo = $("#so-saldo").checked;
+  return fatia.itens.filter(it => {
+    if(uasg !== "" && it[UNI] != uasg) return false;
+    if(forn !== "" && it[FORN] != forn) return false;
+    if(dias && (it[DIAS]||0) < dias) return false;
+    if(soSaldo && !(it[SALDO] > 0)) return false;
+    if(termos.length){
+      const alvo = semAcento(fatia.d[it[DESC]] + " " + it[CATMAT]);
+      if(!termos.every(t => alvo.includes(t))) return false;
+    }
+    return true;
+  });
+}
+
+const CHAVES = {
+  valor: it => it[VALOR] ?? Infinity,
+  desc: it => semAcento(fatia.d[it[DESC]]),
+  uasg: it => fatia.u[it[UNI]][1],
+  ata: it => it[ATA] + it[ITEM],
+  fornecedor: it => fatia.f[it[FORN]][1],
+  registrada: it => it[QTDREG] ?? 0,
+  adesao: it => it[MAXADESAO] ?? 0,
+  // Saldo desconhecido vai para o fim em qualquer direção — não é zero.
+  saldo: it => it[SALDO] == null ? -1 : it[SALDO],
+  dias: it => it[DIAS] ?? 0,
+};
+
+function desenhar(){
+  linhas = filtrar();
+  const chave = CHAVES[ordem.campo];
+  linhas.sort((a,b) => {
+    const x = chave(a), y = chave(b);
+    const r = (typeof x === "string") ? x.localeCompare(y,"pt-BR") : (x - y);
+    return ordem.desc ? -r : r;
+  });
+
+  const confirmados = linhas.filter(it => it[SALDO] != null).length;
+  $("#resumo").innerHTML =
+    `<b>${num(linhas.length)}</b> de ${num(fatia.itens.length)} itens em “${fatia.nome}” · ` +
+    `${num(confirmados)} com saldo confirmado`;
+
+  $("#corpo").innerHTML = linhas.slice(0, 400).map((it, i) => {
+    const uni = fatia.u[it[UNI]], forn = fatia.f[it[FORN]];
+    const saldo = it[SALDO] == null
+      ? `<span class="etiqueta et-na" title="Não verificado — confirme no Contratos.gov.br">não verificado</span>`
+      : (it[ACEITA] === false
+          ? `<span class="etiqueta et-na">não aceita</span>`
+          : `<span class="etiqueta et-ok">${num(it[SALDO])}</span>`);
+    const curto = (it[DIAS] ?? 999) < 60 ? ' class="et-curto"' : '';
+    return `<tr>
+      <td class="num">${moeda(it[VALOR])}</td>
+      <td class="desc">${fatia.d[it[DESC]]}<br><span style="color:var(--fraco);font-size:12px">CATMAT ${it[CATMAT]}</span></td>
+      <td>${uni[1]}<br><span style="color:var(--fraco);font-size:12px">UASG ${uni[0]}</span></td>
+      <td>${it[ATA]}<br><span style="color:var(--fraco);font-size:12px">item ${it[ITEM]} · ${it[MODAL]||""} ${it[COMPRA]||""}</span></td>
+      <td>${forn[1]}<br><span style="color:var(--fraco);font-size:12px">${forn[0]}</span></td>
+      <td class="num">${num(it[QTDREG])}</td>
+      <td class="num">${num(it[MAXADESAO])}</td>
+      <td class="num">${saldo}</td>
+      <td class="num"><span${curto}>${it[DIAS]} dias</span><br><span style="color:var(--fraco);font-size:12px">${dia(it[VIGFIM])}</span></td>
+      <td class="num">
+        <button data-linha="${i}" title="Ver os dados para preencher a solicitação">Usar</button>
+        ${it[LINK] ? `<br><a href="${it[LINK]}" target="_blank" rel="noopener" style="font-size:12px">PNCP</a>` : ""}
+      </td>
+    </tr>`;
+  }).join("");
+
+  $("#vazio").hidden = linhas.length > 0;
+  if(linhas.length > 400){
+    $("#resumo").innerHTML += ` · <span style="color:var(--alerta)">mostrando os 400 primeiros</span>`;
+  }
+  document.querySelectorAll("th[data-ordem]").forEach(th => {
+    th.setAttribute("aria-sort", th.dataset.ordem === ordem.campo
+      ? (ordem.desc ? "descending" : "ascending") : "none");
+  });
+}
+
+["#filtro","#uasg","#fornecedor","#dias","#so-saldo"].forEach(s =>
+  $(s).addEventListener("input", () => fatia && desenhar()));
+
+document.querySelectorAll("th[data-ordem]").forEach(th =>
+  th.addEventListener("click", () => {
+    const campo = th.dataset.ordem;
+    ordem = {campo, desc: ordem.campo === campo ? !ordem.desc : campo !== "valor"};
+    desenhar();
+  }));
+
+// ------------------------------------------------------- diálogo "Usar item"
+$("#corpo").addEventListener("click", e => {
+  const b = e.target.closest("button[data-linha]");
+  if(!b) return;
+  const it = linhas[+b.dataset.linha];
+  const uni = fatia.u[it[UNI]], forn = fatia.f[it[FORN]];
+  const campos = [
+    ["Unidade gerenciadora", `${uni[0]} — ${uni[1]}`],
+    ["Número da compra/Ano", it[COMPRA] || "— (a API não informou)"],
+    ["Modalidade da compra", it[MODAL] || "—"],
+    ["Número da ata/Ano", it[ATA]],
+    ["Fornecedor", `${forn[0]} — ${forn[1]}`],
+    ["Item da ata", it[ITEM]],
+    ["CATMAT", String(it[CATMAT])],
+    ["Valor unitário", moeda(it[VALOR])],
+    ["Qtd registrada", num(it[QTDREG])],
+    ["Limite de adesão (2× registrado)", num(it[MAXADESAO])],
+    ["Saldo de adesão", it[SALDO]==null ? "não verificado" : num(it[SALDO])],
+    ["Máx. por órgão (50% do registrado)", num((it[QTDREG]||0)/2)],
+    ["Vigência até", `${dia(it[VIGFIM])} (${it[DIAS]} dias)`],
+  ];
+  $("#dlg-campos").innerHTML = campos
+    .map(([k,v]) => `<div class="campo"><span>${k}</span><b>${v}</b></div>`).join("");
+  $("#copiar").onclick = async () => {
+    const texto = campos.map(([k,v]) => `${k}: ${v}`).join("\n");
+    try{
+      await navigator.clipboard.writeText(texto);
+      $("#copiar").textContent = "Copiado ✓";
+    }catch{
+      $("#copiar").textContent = "Não consegui copiar";
+    }
+    setTimeout(() => $("#copiar").textContent = "Copiar tudo", 1800);
+  };
+  $("#dlg").showModal();
+});
+
+document.addEventListener("click", e => {
+  if(!e.target.closest(".busca")) $("#sugestoes").hidden = true;
+});
+
+iniciar();
+</script>
+</body>
+</html>
