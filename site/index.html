@@ -198,8 +198,12 @@ async function iniciar(){
     `Fonte: API pública de dados abertos do Compras.gov.br (módulo ARP) — cobre o que está `+
     `no SIASG: órgãos federais e os entes estaduais/municipais cadastrados nele. `+
     `Referência ${indice.referencia}. `+
-    `<b>Nem toda ata admite carona:</b> numa amostra de 21.017 itens, 46,9% vieram com `+
-    `limite de adesão zero — esses ficam ocultos por padrão. Nos demais, o limite é o `+
+    (aderiveis != null
+      ? `<b>Nem toda ata admite carona:</b> ${num(indice.totalItens - aderiveis)} itens `+
+        `(${(100*(indice.totalItens-aderiveis)/indice.totalItens).toFixed(1)}%) vieram com `+
+        `limite de adesão zero — esses ficam ocultos por padrão. `
+      : "") +
+    `Quando a ata admite, o limite é o `+
     `dobro da quantidade registrada, e cada órgão não participante pode aderir a até 50% `+
     `do registrado (Decreto 11.462/2023 — confira o texto vigente). `+
     `Este site é uma ferramenta de busca: a solicitação continua sendo feita no Contratos.gov.br.`;

@@ -86,13 +86,14 @@ verificada contra os dados, a citação legal não.
 
 ### Quase metade das atas não admite carona
 
-Numa amostra de **21.017 itens**, a distribuição de `maximoAdesao` foi:
+Na base publicada de **116.436 itens vigentes**, apenas **73.237 (62,9%)** estão
+abertos a adesão. Os outros **43.199 (37,1%)** vêm com `maximoAdesao` zero: a ata
+não admite carona.
 
-| `maximoAdesao` | Itens | O que significa |
-|---|---|---|
-| **0** | **46,9%** | A ata **não admite adesão** — não há o que pedir |
-| exatamente 2× o registrado | 52,6% | Aberta a carona, no teto legal |
-| outra razão | 0,4% | Só casos de quantidade registrada = 1 (arredondamento) |
+Numa amostra dos 12 maiores grupos (21.017 itens), a distribuição fina foi:
+46,9% com zero, 52,6% com exatamente o dobro do registrado e 0,4% com outra
+razão — todos casos de quantidade registrada = 1. A proporção varia por grupo;
+o número global é o do parágrafo acima, e o site o recalcula a cada publicação.
 
 Nenhum item com limite zero apresentou saldo positivo, o que confirma a leitura.
 Por isso o site **oculta esses itens por padrão** (há um botão para mostrá-los) e

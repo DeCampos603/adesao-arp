@@ -53,11 +53,10 @@ Quando a ata admite carona, `maximoAdesao == 2 × quantidadeHomologada`
 do registrado). **Conferir o texto vigente do decreto antes de usar como
 critério de corte** — a aritmética foi verificada, a citação legal não.
 
-**Mas isso só vale para pouco mais da metade dos itens.** Em 21.017 itens
-medidos: 46,9% vêm com `maximoAdesao` **zero**, ou seja, a ata não admite
-adesão; 52,6% trazem exatamente o dobro; 0,4% são casos de quantidade 1.
-Nenhum item de limite zero tinha saldo positivo. Qualquer consumidor desses
-dados precisa tratar o zero como "vedado", não como "esgotado".
+**Mas isso só vale para parte dos itens.** Na base publicada de 116.436 itens
+vigentes, 43.199 (**37,1%**) vêm com `maximoAdesao` **zero** — a ata não admite
+adesão. Nenhum item de limite zero tinha saldo positivo. Qualquer consumidor
+desses dados precisa tratar o zero como "vedado", não como "esgotado".
 
 ```
 disponivel_adesao   = maximoAdesao − Σ(quantidades de 5_consultarAdesoesItem)
