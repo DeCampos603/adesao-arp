@@ -47,11 +47,17 @@ dataVigenciaInicial, dataVigenciaFinal, numeroControlePncpAta, linkAtaPNCP
 
 ### Como calcular "disponível para adesão"
 
-Observado nos dados: `maximoAdesao == 2 × quantidadeHomologada`
+Quando a ata admite carona, `maximoAdesao == 2 × quantidadeHomologada`
 (240 → 480; 505 → 1010; 75.000 → 150.000). Bate com a regra do Decreto
 11.462/2023 (teto global de adesões = dobro do registrado; cada carona ≤ 50%
 do registrado). **Conferir o texto vigente do decreto antes de usar como
 critério de corte** — a aritmética foi verificada, a citação legal não.
+
+**Mas isso só vale para pouco mais da metade dos itens.** Em 21.017 itens
+medidos: 46,9% vêm com `maximoAdesao` **zero**, ou seja, a ata não admite
+adesão; 52,6% trazem exatamente o dobro; 0,4% são casos de quantidade 1.
+Nenhum item de limite zero tinha saldo positivo. Qualquer consumidor desses
+dados precisa tratar o zero como "vedado", não como "esgotado".
 
 ```
 disponivel_adesao   = maximoAdesao − Σ(quantidades de 5_consultarAdesoesItem)

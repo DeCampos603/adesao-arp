@@ -257,7 +257,10 @@ def escrever(itens: list[dict], *, hoje: date, log=print) -> dict:
                                       separators=(",", ":")), encoding="utf-8")
         total_bytes += caminho.stat().st_size
 
-        precos = [_num(it.get("valorUnitario")) for it in lista
+        # So conta preco de item que admite carona -- "a partir de R$ X" para um
+        # item vedado nao ajuda ninguem.
+        aderiveis = [it for it in lista if _num(it.get("maximoAdesao")) > 0]
+        precos = [_num(it.get("valorUnitario")) for it in aderiveis
                   if _num(it.get("valorUnitario")) > 0]
         indice.append([
             cod_pdm, lista[0].get("nomePdm") or "", len(lista),
@@ -265,15 +268,19 @@ def escrever(itens: list[dict], *, hoje: date, log=print) -> dict:
             round(min(precos), 2) if precos else None,
             sum(1 for it in lista if it.get("_saldo")),
             " ".join(_termos_do_grupo(pacote["d"])),
+            len(aderiveis),
         ])
 
-    indice.sort(key=lambda r: -r[2])
+    indice.sort(key=lambda r: -r[7])   # mais itens ADERIVEIS primeiro
     resumo = {
         "gerado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "referencia": hoje.isoformat(),
         "totalItens": len(itens),
         "totalAtas": len({it.get("numeroControlePncpAta") for it in itens}),
         "totalPdms": len(por_pdm),
+        # ~47% dos itens vem com maximoAdesao 0: a ata nao admite carona. Contar
+        # so o total esconderia que metade da base nao serve para adesao.
+        "totalAderiveis": sum(1 for it in itens if _num(it.get("maximoAdesao")) > 0),
         "comSaldoVerificado": sum(1 for it in itens if it.get("_saldo") is not None),
         "pdms": indice,
     }

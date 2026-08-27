@@ -112,6 +112,10 @@ dialog::backdrop{background:rgba(8,14,20,.55)}
       <label class="acao" style="display:flex;gap:7px;align-items:center;white-space:nowrap">
         <input type="checkbox" id="so-saldo" style="width:auto"> Só com saldo confirmado
       </label>
+      <label class="acao" style="display:flex;gap:7px;align-items:center;white-space:nowrap"
+             title="Quase metade dos itens tem limite de adesão zero — a ata não admite carona">
+        <input type="checkbox" id="incluir-vedados" style="width:auto"> Incluir os que não permitem adesão
+      </label>
     </div>
     <p class="resumo" id="resumo"></p>
     <div class="tabela">
@@ -174,24 +178,30 @@ async function iniciar(){
     return;
   }
   const d = new Date(indice.gerado);
+  const aderiveis = indice.totalAderiveis;
   $("#cabecalho").textContent =
-    `${num(indice.totalItens)} itens vigentes · ${num(indice.totalAtas)} atas · `+
-    `${num(indice.totalPdms)} grupos · atualizado em ${d.toLocaleString("pt-BR")}`;
+    (aderiveis != null
+      ? `${num(aderiveis)} itens abertos a adesão (de ${num(indice.totalItens)} vigentes) · `
+      : `${num(indice.totalItens)} itens vigentes · `) +
+    `${num(indice.totalAtas)} atas · ${num(indice.totalPdms)} grupos · ` +
+    `atualizado em ${d.toLocaleString("pt-BR")}`;
 
   const semSaldo = indice.totalItens - (indice.comSaldoVerificado||0);
   if(semSaldo > 0){
     $("#aviso-saldo").hidden = false;
     $("#aviso-saldo").innerHTML =
       `<b>Saldo confirmado em ${num(indice.comSaldoVerificado||0)} de ${num(indice.totalItens)} itens.</b> `+
-      `Nos demais aparece o <i>limite legal</i> de adesão, não o saldo remanescente — `+
+      `Nos demais aparece o <i>limite</i> de adesão, não o saldo remanescente — `+
       `confirme na tela do Contratos.gov.br antes de pedir.`;
   }
   $("#rodape").innerHTML =
     `Fonte: API pública de dados abertos do Compras.gov.br (módulo ARP) — cobre o que está `+
     `no SIASG: órgãos federais e os entes estaduais/municipais cadastrados nele. `+
-    `Referência ${indice.referencia}. O <b>limite de adesão</b> é o dobro da quantidade registrada; `+
-    `cada órgão não participante pode aderir a até 50% do registrado `+
-    `(Decreto 11.462/2023 — confira o texto vigente). `+
+    `Referência ${indice.referencia}. `+
+    `<b>Nem toda ata admite carona:</b> numa amostra de 21.017 itens, 46,9% vieram com `+
+    `limite de adesão zero — esses ficam ocultos por padrão. Nos demais, o limite é o `+
+    `dobro da quantidade registrada, e cada órgão não participante pode aderir a até 50% `+
+    `do registrado (Decreto 11.462/2023 — confira o texto vigente). `+
     `Este site é uma ferramenta de busca: a solicitação continua sendo feita no Contratos.gov.br.`;
   $("#q").focus();
 }
@@ -229,7 +239,9 @@ function sugerir(){
   const achados = indice.pdms
     .map(p => [p, pontuar(p, termos)])
     .filter(([, nota]) => nota > 0)
-    .sort((a, b) => (b[1] - a[1]) || (b[0][2] - a[0][2]))
+    .sort((a, b) => (b[1] - a[1]) ||
+                    ((b[0][7] != null ? b[0][7] : b[0][2]) -
+                     (a[0][7] != null ? a[0][7] : a[0][2])))
     .slice(0, 40)
     .map(([p]) => p);
   if(!achados.length){
@@ -239,7 +251,7 @@ function sugerir(){
   lista.innerHTML = achados.map((p,i) =>
     `<li role="option" data-pdm="${p[0]}" data-i="${i}">
        <span class="nome">${p[1]}</span>
-       <span class="meta">${num(p[2])} itens · ${num(p[3])} atas${p[4]!=null?" · a partir de "+moeda(p[4]):""}</span>
+       <span class="meta">${num(p[7] != null ? p[7] : p[2])} itens${p[7]!=null?" abertos":""} · ${num(p[3])} atas${p[4]!=null?" · a partir de "+moeda(p[4]):""}</span>
      </li>`).join("");
   marcado = -1;
   lista.hidden = false;
@@ -281,6 +293,7 @@ async function abrirPdm(codigo, nome){
   preencherSelect("#uasg", fatia.u, "Todos os órgãos", u => `${u[0]} — ${u[1]}`);
   preencherSelect("#fornecedor", fatia.f, "Todos os fornecedores", f => f[1] || f[0]);
   $("#filtro").value = ""; $("#dias").value = "0"; $("#so-saldo").checked = false;
+  $("#incluir-vedados").checked = false;
   ordem = {campo:"valor", desc:false};
   desenhar();
 }
@@ -296,7 +309,12 @@ function filtrar(){
   const termos = semAcento($("#filtro").value).split(/\s+/).filter(Boolean);
   const uasg = $("#uasg").value, forn = $("#fornecedor").value;
   const dias = +$("#dias").value, soSaldo = $("#so-saldo").checked;
+  const incluirVedados = $("#incluir-vedados").checked;
   return fatia.itens.filter(it => {
+    // maximoAdesao = 0 significa que a ata NAO admite carona. Numa amostra de
+    // 21.017 itens isso valia para 46,9% deles — deixar na lista por padrao
+    // encheria a tela de itens onde nao ha o que pedir.
+    if(!incluirVedados && !(it[MAXADESAO] > 0)) return false;
     if(uasg !== "" && it[UNI] != uasg) return false;
     if(forn !== "" && it[FORN] != forn) return false;
     if(dias && (it[DIAS]||0) < dias) return false;
@@ -351,7 +369,8 @@ function desenhar(){
       <td>${it[ATA]}<br><span style="color:var(--fraco);font-size:12px">item ${it[ITEM]} · ${it[MODAL]||""} ${it[COMPRA]||""}</span></td>
       <td>${forn[1]}<br><span style="color:var(--fraco);font-size:12px">${forn[0]}</span></td>
       <td class="num">${num(it[QTDREG])}</td>
-      <td class="num">${num(it[MAXADESAO])}</td>
+      <td class="num">${it[MAXADESAO] > 0 ? num(it[MAXADESAO])
+        : `<span class="etiqueta et-na" title="A ata não admite adesão">não permite</span>`}</td>
       <td class="num">${saldo}</td>
       <td class="num"><span${curto}>${it[DIAS]} dias</span><br><span style="color:var(--fraco);font-size:12px">${dia(it[VIGFIM])}</span></td>
       <td class="num">
@@ -371,7 +390,7 @@ function desenhar(){
   });
 }
 
-["#filtro","#uasg","#fornecedor","#dias","#so-saldo"].forEach(s =>
+["#filtro","#uasg","#fornecedor","#dias","#so-saldo","#incluir-vedados"].forEach(s =>
   $(s).addEventListener("input", () => fatia && desenhar()));
 
 document.querySelectorAll("th[data-ordem]").forEach(th =>
@@ -397,11 +416,17 @@ $("#corpo").addEventListener("click", e => {
     ["CATMAT", String(it[CATMAT])],
     ["Valor unitário", moeda(it[VALOR])],
     ["Qtd registrada", num(it[QTDREG])],
-    ["Limite de adesão (2× registrado)", num(it[MAXADESAO])],
-    ["Saldo de adesão", it[SALDO]==null ? "não verificado" : num(it[SALDO])],
-    ["Máx. por órgão (50% do registrado)", num((it[QTDREG]||0)/2)],
-    ["Vigência até", `${dia(it[VIGFIM])} (${it[DIAS]} dias)`],
   ];
+  // Com limite zero não há adesão a pedir: mostrar "50% do registrado" ali
+  // sugeriria uma quantidade que o sistema vai recusar.
+  if(it[MAXADESAO] > 0){
+    campos.push(["Limite de adesão (2× registrado)", num(it[MAXADESAO])],
+                ["Saldo de adesão", it[SALDO]==null ? "não verificado" : num(it[SALDO])],
+                ["Máx. por órgão (50% do registrado)", num((it[QTDREG]||0)/2)]);
+  } else {
+    campos.push(["Adesão", "não permitida nesta ata (limite zero)"]);
+  }
+  campos.push(["Vigência até", `${dia(it[VIGFIM])} (${it[DIAS]} dias)`]);
   $("#dlg-campos").innerHTML = campos
     .map(([k,v]) => `<div class="campo"><span>${k}</span><b>${v}</b></div>`).join("");
   $("#copiar").onclick = async () => {

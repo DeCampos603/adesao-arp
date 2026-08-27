@@ -84,6 +84,21 @@ necessidade)` — os limites do Decreto 11.462/2023, arts. 31-32. **Confira o te
 vigente do decreto antes de usar isso como corte formal:** a aritmética foi
 verificada contra os dados, a citação legal não.
 
+### Quase metade das atas não admite carona
+
+Numa amostra de **21.017 itens**, a distribuição de `maximoAdesao` foi:
+
+| `maximoAdesao` | Itens | O que significa |
+|---|---|---|
+| **0** | **46,9%** | A ata **não admite adesão** — não há o que pedir |
+| exatamente 2× o registrado | 52,6% | Aberta a carona, no teto legal |
+| outra razão | 0,4% | Só casos de quantidade registrada = 1 (arredondamento) |
+
+Nenhum item com limite zero apresentou saldo positivo, o que confirma a leitura.
+Por isso o site **oculta esses itens por padrão** (há um botão para mostrá-los) e
+os marca como *não permite* em vez de "0" — e não exibe para eles o "máximo por
+órgão", que sugeriria uma quantidade que o sistema recusaria.
+
 Na tabela, `?` em *Saldo adesão* significa **não consultado**, não zero — o
 enriquecimento roda só nos `--limite` itens mais baratos (padrão 40). Aumente
 com `--limite`: o endpoint costuma responder em 0,2 s, mas trava por dezenas de
