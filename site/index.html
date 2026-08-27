@@ -197,16 +197,41 @@ async function iniciar(){
 }
 
 // ------------------------------------------------------------------ sugestões
+const escaparRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// 0 = nenhum casamento (o grupo sai da lista). Cada termo precisa aparecer em
+// algum lugar; onde ele aparece define o peso.
+function pontuar(p, termos){
+  const nome = semAcento(p[1]);
+  const extras = semAcento(p[6] || "");
+  let total = 0;
+  for(const t of termos){
+    const inicioDePalavra = new RegExp("\\b" + escaparRegex(t));
+    if(inicioDePalavra.test(nome))          total += 100;   // "CADEIRA escritorio"
+    else if(nome.includes(t))               total += 12;    // "abraCADEIRA"
+    else if(inicioDePalavra.test(extras))   total += 10;    // descrição do item
+    else if(extras.includes(t))             total += 1;
+    else return 0;                                          // termo não achado
+  }
+  // Empate: o grupo com mais itens tende a ser o mais útil.
+  return total;
+}
+
 function sugerir(){
   const termos = semAcento($("#q").value).split(/\s+/).filter(Boolean);
   const lista = $("#sugestoes");
   if(!indice || !termos.length){ lista.hidden = true; return; }
-  // Casa contra o nome do grupo E as palavras extraidas das descricoes: e o que
-  // faz "oxigenio" encontrar o grupo "GAS COMPRIMIDO".
+  // Casa contra o nome do grupo E as palavras extraidas das descricoes -- e o que
+  // faz "oxigenio" encontrar o grupo "GAS COMPRIMIDO". A pontuacao importa tanto
+  // quanto o casamento: ordenar por quantidade de itens fazia "cadeira" devolver
+  // "ROCADEIRA" e "ABRACADEIRA" antes de "CADEIRA ESCRITORIO", porque o termo
+  // aparece no MEIO dessas palavras. Inicio de palavra no nome vale muito mais.
   const achados = indice.pdms
-    .filter(p => { const alvo = semAcento(p[1] + " " + (p[6] || ""));
-                   return termos.every(t => alvo.includes(t)); })
-    .slice(0, 40);
+    .map(p => [p, pontuar(p, termos)])
+    .filter(([, nota]) => nota > 0)
+    .sort((a, b) => (b[1] - a[1]) || (b[0][2] - a[0][2]))
+    .slice(0, 40)
+    .map(([p]) => p);
   if(!achados.length){
     lista.innerHTML = `<li aria-disabled="true"><span class="nome">Nada encontrado para “${$("#q").value}”.</span></li>`;
     lista.hidden = false; return;

@@ -71,7 +71,10 @@ def _termos_do_grupo(descricoes: list[str], maximo: int = 30) -> list[str]:
     """
     contagem: dict[str, int] = defaultdict(int)
     for texto in descricoes:
-        for palavra in set(re.findall(r"[a-z]{4,}", _sem_acento(texto))):
+        # Alem de palavras de 4+ letras, captura formatos curtos que a pessoa
+        # digita ("a4", "a3", "m3", "70g") -- sem isso "papel a4" nao achava nada.
+        achadas = re.findall(r"[a-z]{4,}|[a-z]\d+|\d+[a-z]+", _sem_acento(texto))
+        for palavra in set(achadas):
             if palavra not in _RUIDO:
                 contagem[palavra] += 1
     ordenadas = sorted(contagem.items(), key=lambda kv: (-kv[1], kv[0]))
