@@ -8,6 +8,8 @@ nacional e sem precisar saber a ata de antemão.
 Sem login, sem token, sem navegador. Fonte:
 `https://dadosabertos.compras.gov.br` (módulo `modulo-arp`).
 
+**Site:** https://decampos603.github.io/adesao-arp/
+
 Há duas formas de usar: a **CLI** (consulta pontual, gera planilha) e o
 **site de busca** publicado no GitHub Pages. O plano de fundo e a análise das
 APIs estão em [PLANO.md](PLANO.md).
